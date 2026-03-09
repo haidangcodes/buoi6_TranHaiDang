@@ -54,6 +54,39 @@ router.post('/logout', checkLogin, function (req, res, next) {
   res.send("logout")
 })
 
+router.post('/change-password', checkLogin, async function (req, res, next) {
+  try {
+    let { oldPassword, newPassword } = req.body;
+    let userId = req.userId;
+    
+    let getUser = await userController.FindByID(userId);
+    if (!getUser) {
+      return res.status(404).send({
+        message: "User not found"
+      });
+    }
+    
+    // Verify old password
+    let result = bcrypt.compareSync(oldPassword, getUser.password);
+    if (!result) {
+      return res.status(403).send({
+        message: "Old password is incorrect"
+      });
+    }
+    
+    // Change password
+    let changed = await userController.ChangePassword(userId, newPassword);
+    res.send({
+      message: "Password changed successfully",
+      user: changed
+    });
+  } catch (error) {
+    res.status(400).send({
+      message: error.message
+    });
+  }
+})
+
 
 module.exports = router;
 

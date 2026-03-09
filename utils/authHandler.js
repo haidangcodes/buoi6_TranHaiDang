@@ -38,6 +38,27 @@ module.exports = {
             let userId = req.userId;
             let getUser = await userController.FindByID(userId);
             let roleName = getUser.role.name;
+            
+            // Admin có đủ quyền hạn
+            if (roleName === "ADMIN") {
+                next();
+                return;
+            }
+            
+            // Mod chỉ có quyền ReadAll (GET)
+            if (roleName === "MODERATOR") {
+                if (req.method === "GET") {
+                    next();
+                    return;
+                } else {
+                    res.status(403).send({
+                        message: "ban khong co quyen"
+                    })
+                    return;
+                }
+            }
+            
+            // Các role khác không có quyền
             if (requiredRole.includes(roleName)) {
                 next()
             } else {

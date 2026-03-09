@@ -1,5 +1,6 @@
 var express = require("express");
 let userModel = require("../schemas/users");
+let bcrypt = require('bcrypt')
 module.exports = {
     CreateAnUser: async function (username, password,
         email, role, fullName, avatarUrl, status
@@ -39,5 +40,16 @@ module.exports = {
             .find({ isDeleted: false }).
             populate({ path: 'role', select: 'name' })
         return users;
+    },
+    ChangePassword: async function (userId, newPassword) {
+        let hashedPassword = await bcrypt.hash(newPassword, 10);
+        let updatedUser = await userModel.findByIdAndUpdate(
+            userId,
+            { password: hashedPassword },
+            { new: true }
+        ).populate({
+            path: 'role', select: 'name'
+        });
+        return updatedUser;
     }
 }
